@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serein — Legal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --bg:          #0d0f14;
+      --surface:     rgba(255,255,255,0.04);
+      --border:      rgba(255,255,255,0.08);
+      --gold:        #C9A84C;
+      --gold-dim:    rgba(201,168,76,0.18);
+      --lavender:    #A89AC9;
+      --teal:        #7DB6A0;
+      --text-1:      #F0EDE6;
+      --text-2:      #9E9B94;
+      --text-3:      #5A5853;
+      --radius:      20px;
+      --max-w:       760px;
+    }
+
+    /* ─── RESET ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── AMBIENT GLOWS ──────────────────────────────────── */
+    .glow-top {
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.10) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .glow-bottom {
+      position: fixed;
+      bottom: -200px; right: -100px;
+      width: 500px; height: 400px;
+      background: radial-gradient(ellipse, rgba(168,154,201,0.08) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────────── */
+    .page {
+      position: relative; z-index: 1;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────── */
+    header {
+      text-align: center;
+      padding: 72px 0 48px;
+      animation: fadeDown 0.7s ease both;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 100px;
+      padding: 6px 16px 6px 10px;
+      margin-bottom: 28px;
+    }
+    .app-badge .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+    .app-badge span {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      line-height: 1.1;
+      color: var(--text-1);
+      margin-bottom: 14px;
+    }
+    header h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    header p {
+      font-size: 15px;
+      color: var(--text-2);
+      max-width: 440px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ─── TABS ───────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.6s 0.15s ease both;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: rgba(201,168,76,0.14);
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.22);
+      box-shadow: 0 2px 16px rgba(201,168,76,0.08);
+    }
+    .tab-btn:not(.active):hover {
+      color: var(--text-1);
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* ─── CONTENT PANELS ─────────────────────────────────── */
+    .panel { display: none; animation: fadeUp 0.4s ease both; }
+    .panel.active { display: block; }
+
+    /* ─── GLASS CARD ─────────────────────────────────────── */
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    /* ─── SECTION LABEL ──────────────────────────────────── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 18px 24px 0;
+      margin-bottom: 6px;
+    }
+    .section-label .icon {
+      font-size: 13px;
+    }
+    .section-label .tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    /* ─── LEGAL BLOCK ────────────────────────────────────── */
+    .legal-block {
+      padding: 0 24px 28px;
+    }
+    .legal-block h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--text-1);
+      margin-bottom: 14px;
+      margin-top: 6px;
+    }
+    .legal-block p {
+      font-size: 14.5px;
+      color: var(--text-2);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+    .legal-block p:last-child { margin-bottom: 0; }
+
+    /* ─── BULLET LIST ────────────────────────────────────── */
+    .legal-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+    }
+    .legal-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      color: var(--text-2);
+      line-height: 1.75;
+      padding: 5px 0;
+    }
+    .legal-list li::before {
+      content: '·';
+      color: var(--gold);
+      font-size: 20px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    /* ─── DIVIDER ────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 24px;
+    }
+
+    /* ─── HIGHLIGHT BOX ──────────────────────────────────── */
+    .highlight {
+      background: rgba(201,168,76,0.06);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    .highlight p {
+      color: rgba(201,168,76,0.9) !important;
+      font-size: 14px !important;
+    }
+
+    /* ─── CONTACT CARD ───────────────────────────────────── */
+    .contact-card {
+      background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(168,154,201,0.06));
+      border: 1px solid rgba(201,168,76,0.18);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      text-align: center;
+      margin-top: 32px;
+      animation: fadeUp 0.5s 0.3s ease both;
+    }
+    .contact-card p {
+      color: var(--text-2);
+      font-size: 14px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+    .contact-card a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,168,76,0.30);
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 10px 22px;
+      border-radius: 100px;
+      transition: all 0.2s ease;
+    }
+    .contact-card a:hover {
+      background: rgba(201,168,76,0.28);
+      box-shadow: 0 0 20px rgba(201,168,76,0.15);
+      transform: translateY(-1px);
+    }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      color: var(--text-3);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+    footer a { color: var(--text-3); text-decoration: none; }
+    footer a:hover { color: var(--text-2); }
+
+    /* ─── META DATE ──────────────────────────────────────── */
+    .meta {
+      font-size: 12px;
+      color: var(--text-3);
+      text-align: right;
+      padding: 0 24px 16px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 500px) {
+      .page { padding: 0 16px 60px; }
+      header { padding: 48px 0 36px; }
+      .legal-block { padding: 0 18px 22px; }
+      .section-label { padding: 16px 18px 0; }
+      .divider { margin: 0 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glow-top"></div>
+  <div class="glow-bottom"></div>
+
+  <div class="page">
+
+    <!-- ── HEADER ──────────────────────────────────────── -->
+    <header>
+      <div class="app-badge">
+        <div class="dot"></div>
+        <span>Serein</span>
+      </div>
+      <h1>Legal <em>&amp; Privacy</em></h1>
+      <p>We believe your data is yours. Read how Serein works — honestly and simply.</p>
+    </header>
+
+    <!-- ── TABS ────────────────────────────────────────── -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('privacy', this)">🔒 Privacy Policy</button>
+      <button class="tab-btn" onclick="switchTab('terms', this)">📄 Terms of Use</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         PRIVACY POLICY
+    ════════════════════════════════════════════════════ -->
+    <div id="privacy" class="panel active">
+
+      <!-- 1. Overview -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">✦</span><span class="tag">Overview</span></div>
+        <div class="legal-block">
+          <h2>Your Privacy Matters</h2>
+          <p>Serein is built on a simple principle: <strong style="color:var(--text-1)">your personal data never leaves your device.</strong> We do not operate servers, we do not collect analytics about your goals or reflections, and we do not sell or share anything about you.</p>
+          <p>This Privacy Policy explains what data Serein touches, where it lives, and how you stay in control of it at all times.</p>
+        </div>
+        <div class="meta">Last updated: June 2025</div>
+      </div>
+
+      <!-- 2. Data We Store -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">💾</span><span class="tag">Data Storage</span></div>
+        <div class="legal-block">
+          <h2>What Serein Stores — and Where</h2>
+          <p>All data you create in Serein is stored <strong style="color:var(--text-1)">locally on your device</strong> using iOS standard storage. This includes:</p>
+          <ul class="legal-list">
+            <li>Your goals, steps, and milestones</li>
+            <li>Your weekly reflections and notes</li>
+            <li>Your future vision and personal statements</li>
+            <li>Your XP progress, streaks, and life area levels</li>
+            <li>Your notification preferences and settings</li>
+          </ul>
+          <div class="highlight">
+            <p>None of this information is transmitted to any external server, third-party service, or cloud platform. It exists only on the device where you installed Serein.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Data We Do NOT Collect -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🚫</span><span class="tag">No Collection</span></div>
+        <div class="legal-block">
+          <h2>What We Do Not Collect</h2>
+          <p>Serein does not collect, transmit, or process:</p>
+          <ul class="legal-list">
+            <li>Your name, email address, or contact information</li>
+            <li>Device identifiers, IP addresses, or location data</li>
+            <li>Usage analytics, crash reports, or behavioral telemetry</li>
+            <li>Advertising identifiers or tracking pixels</li>
+            <li>Any content from your goals, reflections, or personal writing</li>
+          </ul>
+          <p>We have no account system. There is no login. We cannot access your data even if we wanted to.</p>
+        </div>
+      </div>
+
+      <!-- 4. In-App Purchase -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">✦</span><span class="tag">Premium</span></div>
+        <div class="legal-block">
+          <h2>In-App Purchase &amp; Apple</h2>
+          <p>Serein Premium is a one-time purchase processed entirely through Apple's App Store. We do not handle, store, or see your payment details. Apple's privacy policy governs that transaction.</p>
+          <p>Your purchase receipt is verified directly with Apple on your device. No purchase data is sent to Serein's servers (of which there are none).</p>
+        </div>
+      </div>
+
+      <!-- 5. Notifications -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🔔</span><span class="tag">Notifications</span></div>
+        <div class="legal-block">
+          <h2>Notifications</h2>
+          <p>All reminders (Morning Check-in, Evening Review, Weekly Reflection) are scheduled locally on your device using iOS notification APIs. They do not require a network connection and no data leaves your device to trigger them.</p>
+          <p>You can disable all notifications at any time in iOS Settings → Notifications → Serein, or in Serein → Settings → Notifications.</p>
+        </div>
+      </div>
+
+      <!-- 6. Deleting Data -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🗑</span><span class="tag">Your Control</span></div>
+        <div class="legal-block">
+          <h2>Deleting Your Data</h2>
+          <p>You are always in control. You can permanently delete all Serein data at any time:</p>
+          <ul class="legal-list">
+            <li><strong style="color:var(--text-1)">In-app reset:</strong> Settings → Data → Reset All Data clears all goals, reflections, progress, and settings immediately.</li>
+            <li><strong style="color:var(--text-1)">Delete the app:</strong> Uninstalling Serein removes all locally stored data from your device. Since we hold nothing on our end, there is nothing left to erase.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 7. Children -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">👶</span><span class="tag">Children</span></div>
+        <div class="legal-block">
+          <h2>Children's Privacy</h2>
+          <p>Serein is not directed at children under 13. We do not knowingly collect any information from children. If you believe a child has used Serein and you have concerns, please contact us at the address below.</p>
+        </div>
+      </div>
+
+      <!-- 8. Changes -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">📋</span><span class="tag">Updates</span></div>
+        <div class="legal-block">
+          <h2>Changes to This Policy</h2>
+          <p>If this Privacy Policy is updated, the new version will be posted at this URL. The "Last updated" date above will reflect any changes. Continued use of Serein after updates constitutes acceptance of the revised policy.</p>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="contact-card">
+        <p>Questions about your privacy? We're happy to help.</p>
+        <a href="mailto:Manhcuong531@gmail.com">✉ Manhcuong531@gmail.com</a>
+      </div>
+
+    </div><!-- /privacy -->
+
+    <!-- ═══════════════════════════════════════════════════
+         TERMS OF USE
+    ════════════════════════════════════════════════════ -->
+    <div id="terms" class="panel">
+
+      <!-- 1. Agreement -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">✦</span><span class="tag">Agreement</span></div>
+        <div class="legal-block">
+          <h2>Acceptance of Terms</h2>
+          <p>By downloading, installing, or using Serein ("the App"), you agree to be bound by these Terms of Use. If you do not agree, please do not use the App.</p>
+          <p>These Terms apply to the Serein iOS application. Apple is not a party to these Terms and has no obligation to provide support or handle claims regarding the App.</p>
+        </div>
+        <div class="meta">Last updated: June 2025</div>
+      </div>
+
+      <!-- 2. License -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">📱</span><span class="tag">License</span></div>
+        <div class="legal-block">
+          <h2>License to Use</h2>
+          <p>We grant you a personal, non-transferable, non-exclusive, revocable license to use Serein on any Apple device you own or control, subject to Apple's App Store terms.</p>
+          <p>You may not:</p>
+          <ul class="legal-list">
+            <li>Copy, modify, or distribute the App or any part of it</li>
+            <li>Reverse-engineer, decompile, or disassemble the App</li>
+            <li>Rent, lease, loan, or sell access to the App</li>
+            <li>Remove any proprietary notices or labels on the App</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. Premium -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">✦</span><span class="tag">Premium Purchase</span></div>
+        <div class="legal-block">
+          <h2>Serein Premium</h2>
+          <p>Serein offers a one-time in-app purchase to unlock Premium features. All purchases are processed by Apple and are subject to Apple's refund and cancellation policies.</p>
+          <ul class="legal-list">
+            <li>Premium is a one-time payment — there is no subscription or recurring charge</li>
+            <li>You can restore your purchase on any device signed into the same Apple ID via Settings → Account → Restore Purchase</li>
+            <li>We reserve the right to modify premium features over time; the core goal-setting functionality will always remain</li>
+          </ul>
+          <div class="highlight">
+            <p>For refund requests, please contact Apple Support directly, as all billing is managed through the App Store.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. User Content -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">📝</span><span class="tag">Your Content</span></div>
+        <div class="legal-block">
+          <h2>Your Content</h2>
+          <p>Everything you write in Serein — goals, reflections, vision statements, notes — belongs entirely to you. Because all data is stored locally, we have no access to it, no license to it, and no ability to use it.</p>
+          <p>You are responsible for your own use of the App and for any content you create within it.</p>
+        </div>
+      </div>
+
+      <!-- 5. Acceptable Use -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">⚖️</span><span class="tag">Acceptable Use</span></div>
+        <div class="legal-block">
+          <h2>Acceptable Use</h2>
+          <p>Serein is a personal productivity tool. You agree to use it only for lawful purposes and in a way that does not infringe the rights of others. You agree not to:</p>
+          <ul class="legal-list">
+            <li>Attempt to circumvent any technical limitations or security features</li>
+            <li>Use the App to store or process any unlawful content</li>
+            <li>Interfere with the proper functioning of the App</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 6. Disclaimers -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">⚠️</span><span class="tag">Disclaimers</span></div>
+        <div class="legal-block">
+          <h2>Disclaimers</h2>
+          <p>Serein is provided "as is" without warranties of any kind, express or implied. We do not guarantee that the App will be error-free, uninterrupted, or free of harmful components.</p>
+          <p>Serein is a personal guidance tool. It is not a substitute for professional advice — medical, psychological, financial, or otherwise. Any decisions you make based on your use of the App are your own responsibility.</p>
+        </div>
+      </div>
+
+      <!-- 7. Limitation of Liability -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🛡</span><span class="tag">Liability</span></div>
+        <div class="legal-block">
+          <h2>Limitation of Liability</h2>
+          <p>To the maximum extent permitted by law, we shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use or inability to use Serein, including any loss of data.</p>
+          <p>Since all data is stored locally, we are not responsible for data loss resulting from device failure, app deletion, or OS-level data removal.</p>
+        </div>
+      </div>
+
+      <!-- 8. Apple -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🍎</span><span class="tag">Apple</span></div>
+        <div class="legal-block">
+          <h2>Apple's Role</h2>
+          <p>Serein is distributed via Apple's App Store. Apple has no responsibility for the App or its content. In the event of any claim by a third party that the App infringes their intellectual property rights, we (not Apple) are responsible for the investigation and resolution of such claims.</p>
+          <p>Apple and its subsidiaries are third-party beneficiaries of these Terms, and upon your acceptance, Apple has the right to enforce these Terms against you.</p>
+        </div>
+      </div>
+
+      <!-- 9. Governing Law -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">🌐</span><span class="tag">Governing Law</span></div>
+        <div class="legal-block">
+          <h2>Governing Law</h2>
+          <p>These Terms are governed by the laws of the jurisdiction in which the developer is based. Any disputes shall be resolved through good-faith negotiation. If unresolved, disputes shall be submitted to binding arbitration or the courts of competent jurisdiction.</p>
+        </div>
+      </div>
+
+      <!-- 10. Changes -->
+      <div class="glass-card">
+        <div class="section-label"><span class="icon">📋</span><span class="tag">Updates</span></div>
+        <div class="legal-block">
+          <h2>Changes to These Terms</h2>
+          <p>We may update these Terms at any time. The revised version will be posted at this URL with an updated date. Continued use of Serein after changes constitutes your acceptance of the new Terms.</p>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="contact-card">
+        <p>Questions about these Terms? Reach out — we're a small team and we actually read every message.</p>
+        <a href="mailto:Manhcuong531@gmail.com">✉ Manhcuong531@gmail.com</a>
+      </div>
+
+    </div><!-- /terms -->
+
+    <!-- ── FOOTER ───────────────────────────────────────── -->
+    <footer>
+      <p>© 2025 Serein &nbsp;·&nbsp; <a href="mailto:Manhcuong531@gmail.com">Manhcuong531@gmail.com</a></p>
+      <p style="margin-top:6px;">All data stays on your device. Always.</p>
+    </footer>
+
+  </div><!-- /page -->
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
